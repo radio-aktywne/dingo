@@ -25,19 +25,18 @@ let streams.main =
       end
     end
 
-    utils.metadata.transform(
-      [
-        (
-          "title",
-          (
-            fun (_, md) -> utils.metadata.title(md),
-            fun (md) -> utils.metadata.title(md)
-          )
-        )
-      ],
+    metadata.map(
+      utils.metadata.timing,
       mksafe(
         fallback(
           track_sensitive=false,
+          transitions=[
+            fun (_, destination) ->
+              begin
+                inputs.fallback.skip()
+                destination
+              end
+          ],
           [
             switch(
               track_sensitive=fun () ->

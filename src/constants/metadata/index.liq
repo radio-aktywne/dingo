@@ -1,3 +1,4 @@
 let constants.metadata = {}
 
-%include "defaults.liq"
+%include "keys.liq"
+%include "types.liq"

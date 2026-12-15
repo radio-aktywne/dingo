@@ -1,44 +1,28 @@
 let utils.metadata = {}
 
-def utils.metadata.title(md) =
-  def find(key) =
-    predicate = fun (m) -> string.lowercase(fst(m)) == string.lowercase(key)
-    snd(list.find(default=(key, ""), predicate, md))
-  end
+def utils.metadata.prepare(type) =
+  fun (md) ->
+    begin
+      md = list.map(fun (m) -> (string.lowercase(fst(m)), snd(m)), md)
 
-  artist = find("artist")
-  title = find("title")
+      kept =
+        list.filter(fun (m) -> list.mem(fst(m), type.keys) and snd(m) != "", md)
 
-  if
-    artist != "" and title != ""
-  then
-    "#{artist} - #{title}"
-  elsif
-    title != ""
-  then
-    title
-  else
-    constants.metadata.defaults.title
-  end
+      list.append(kept, [(constants.metadata.keys.type, type.name)])
+    end
 end
 
-def utils.metadata.transform(transforms, source) =
-  def map(t, md) =
-    key = fst(t)
-    functions = snd(t)
+def utils.metadata.timing(md) =
+  keys = constants.metadata.keys
+  start = time()
 
-    update = fst(functions)
-    insert = snd(functions)
-
-    predicate = fun (m) -> string.lowercase(fst(m)) == string.lowercase(key)
-    exists = list.exists(predicate, md)
-
-    (key, exists ? update(list.find(predicate, md), md) : insert(md))
-  end
-
-  def transform(md) =
-    list.map(fun (t) -> map(t, md), transforms)
-  end
-
-  metadata.map(update=false, transform, source)
+  null.case(
+    utils.parse.ofloat(md[keys.duration]),
+    fun () -> [],
+    fun (seconds) ->
+      [
+        (keys.start, utils.time.format(start)),
+        (keys.end, utils.time.format(start + seconds))
+      ]
+  )
 end

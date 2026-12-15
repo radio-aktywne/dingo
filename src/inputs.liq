@@ -1,8 +1,18 @@
 let inputs = {}
 
-let inputs.fallback = single(constants.paths.fallback)
+let inputs.fallback =
+  metadata.map(
+    update=false,
+    utils.metadata.prepare(constants.metadata.types.song),
+    single(constants.paths.fallback)
+  )
 
-let inputs.transition = source.drop.metadata(single(constants.paths.transition))
+let inputs.transition =
+  metadata.map(
+    update=false,
+    utils.metadata.prepare(constants.metadata.types.jingle),
+    single(constants.paths.transition)
+  )
 
 let inputs.live =
   begin
@@ -37,7 +47,16 @@ let inputs.live =
       )
 
     # Leave headroom for the output clock to react before buffer drops audio
-    live = buffer(buffer=0.05, max=config.inputs.live.buffer + 5., receiver)
+    live =
+      buffer(
+        buffer=0.05,
+        max=config.inputs.live.buffer + 5.,
+        metadata.map(
+          update=false,
+          utils.metadata.prepare(constants.metadata.types.show),
+          receiver
+        )
+      )
 
     receiver.on_frame(
       before=false,
@@ -92,21 +111,25 @@ let inputs.playlist =
         end
 
         def play(p) =
-          playlist(
-            loop=true,
-            max_fail=3,
-            mime_type="audio/mpegurl",
-            mode="normal",
-            on_reload=fun (_) ->
-              null.case(
-                state().playlist,
-                fun () -> (),
-                fun (sp) -> if sp.id == p.id then check(sp) end
-              ),
-            prefetch=3,
-            reload=60,
-            reload_mode="seconds",
-            "#{config.pelican.http.url}/playlists/#{p.id}/m3u"
+          metadata.map(
+            update=false,
+            utils.metadata.prepare(constants.metadata.types.song),
+            playlist(
+              loop=true,
+              max_fail=3,
+              mime_type="audio/mpegurl",
+              mode="normal",
+              on_reload=fun (_) ->
+                null.case(
+                  state().playlist,
+                  fun () -> (),
+                  fun (sp) -> if sp.id == p.id then check(sp) end
+                ),
+              prefetch=3,
+              reload=60,
+              reload_mode="seconds",
+              "#{config.pelican.http.url}/playlists/#{p.id}/m3u"
+            )
           )
         end
 
