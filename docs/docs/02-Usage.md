@@ -45,10 +45,52 @@ ffmpeg \
     -f ogg \
     -ar 48000 \
     -b:a 256k \
-    -metadata title=test \
+    -metadata show_name=test \
     -srt_streamid '#!::dingo_start=soft' \
     srt://127.0.0.1:10100
 ```
+
+## Metadata
+
+The service embeds metadata into the output stream.
+It reads field names regardless of their case,
+always writes them in lowercase and leaves out empty fields.
+
+For tracks from playlists and the fallback track,
+the service keeps these fields from the track:
+
+- `artist`: artist of the track
+- `title`: title of the track
+- `album`: album of the track
+- `metadata_block_picture`: cover art of the track
+
+It also adds these fields:
+
+- `type`: `song`
+- `start`: time when the track started playing
+- `end`: time when the track will stop playing
+
+For live audio, the service keeps these fields from the incoming stream:
+
+- `show_id`: ID of the show
+- `show_name`: name of the show
+- `event_id`: ID of the event
+- `event_type`: type of the event
+- `start`: time when the event starts
+- `end`: time when the event ends
+- `title`: title of what is currently on air
+
+It also adds this field:
+
+- `type`: `show`
+
+For transition jingles, the service adds these fields:
+
+- `type`: `jingle`
+- `start`: time when the jingle started playing
+- `end`: time when the jingle will stop playing
+
+Times are in [`ISO 8601`](https://en.wikipedia.org/wiki/ISO_8601) format in UTC.
 
 ## Managing playlists
 
