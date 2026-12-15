@@ -78,7 +78,7 @@ For live audio, the service keeps these fields from the incoming stream:
 - `event_type`: type of the event
 - `start`: time when the event starts
 - `end`: time when the event ends
-- `title`: title of what is currently on air
+- `title`: title of what is currently on air (`show_name` by default)
 
 It also adds this field:
 

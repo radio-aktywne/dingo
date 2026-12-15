@@ -8,7 +8,18 @@ def utils.metadata.prepare(type) =
       kept =
         list.filter(fun (m) -> list.mem(fst(m), type.keys) and snd(m) != "", md)
 
-      list.append(kept, [(constants.metadata.keys.type, type.name)])
+      missing =
+        list.filter(
+          fun (d) ->
+            not list.assoc.mem(fst(d), kept) and list.assoc.mem(snd(d), kept),
+          type.defaults
+        )
+
+      defaults = list.map(fun (d) -> (fst(d), kept[snd(d)]), missing)
+
+      list.flatten(
+        [kept, defaults, [(constants.metadata.keys.type, type.name)]]
+      )
     end
 end
 

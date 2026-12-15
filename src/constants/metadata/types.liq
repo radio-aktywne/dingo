@@ -2,11 +2,16 @@ let constants.metadata.types = {}
 
 let constants.metadata.types.jingle = {}
 
+let constants.metadata.types.jingle.defaults = []
+
 let constants.metadata.types.jingle.keys = [constants.metadata.keys.duration]
 
 let constants.metadata.types.jingle.name = "jingle"
 
 let constants.metadata.types.show = {}
+
+let constants.metadata.types.show.defaults =
+  [(constants.metadata.keys.title, constants.metadata.keys.show.name)]
 
 let constants.metadata.types.show.keys =
   [
@@ -22,6 +27,8 @@ let constants.metadata.types.show.keys =
 let constants.metadata.types.show.name = "show"
 
 let constants.metadata.types.song = {}
+
+let constants.metadata.types.song.defaults = []
 
 let constants.metadata.types.song.keys =
   [
